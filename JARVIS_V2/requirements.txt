@@ -1,0 +1,38 @@
+# ── core ─────────────────────────────────────────────
+google-genai>=1.20
+sounddevice
+numpy
+psutil
+requests
+pillow
+
+# ── Mark XL interface (3D holographic HUD) ───────────
+PyQt6>=6.5
+PyQt6-WebEngine>=6.5
+
+# ── Mark XL gesture control ──────────────────────────
+mediapipe>=0.10.14
+opencv-python
+pyautogui
+
+# ── in-app web research ──────────────────────────────
+beautifulsoup4
+ddgs                     # keyless fallback search (set TAVILY_API_KEY for best results)
+pypdf                    # optional: read PDF sources
+
+# ── actions ──────────────────────────────────────────
+playwright
+pyperclip
+pygetwindow
+mss
+send2trash
+youtube-transcript-api
+
+# ── Windows-only extras ──────────────────────────────
+comtypes; sys_platform == 'win32'
+pycaw; sys_platform == 'win32'
+win10toast; sys_platform == 'win32'
+pywinauto; sys_platform == 'win32'
+
+# ── v2.7 autonomous extras ─────────────────────────────
+openwakeword>=0.6      # voice wake word ("Jarvis") — offline; app runs fine without it

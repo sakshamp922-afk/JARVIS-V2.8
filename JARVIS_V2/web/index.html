@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>J.A.R.V.I.S — Mark XL</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body class="booting">
+
+<canvas id="scene"></canvas>
+<div id="gfx-veil"><b>graphics card reset — restoring the hologram…</b></div>
+<img id="ar-mirror" alt="">
+<div id="vignette"></div>
+<div id="scanlines"></div>
+
+<!-- ═══════════════ TOP BAR ═══════════════ -->
+<header id="topbar" class="hud-in">
+  <div class="tb-left">
+    <span class="mark">MARK&nbsp;XL</span>
+    <div class="chips">
+      <span class="chip" id="chip-link"  title="Gemini Live link"><i></i>LINK</span>
+      <span class="chip" id="chip-mic"   title="Microphone (F4)"><i></i>MIC</span>
+      <span class="chip" id="chip-clap"  title="Clap-to-wake"><i></i>CLAP</span>
+      <span class="chip" id="chip-gest"  title="Gesture control (F6)"><i></i>GESTURE</span>
+      <span class="chip" id="chip-air"   title="Air mouse (F8)"><i></i>AIR&nbsp;MOUSE</span>
+    </div>
+  </div>
+  <div class="tb-title">
+    <h1>J.A.R.V.I.S</h1>
+    <p>Just A Rather Very Intelligent System</p>
+  </div>
+  <div class="tb-right">
+    <div id="clock">00:00:00</div>
+    <div id="date">—</div>
+  </div>
+</header>
+
+<!-- ═══════════════ LEFT COLUMN ═══════════════ -->
+<aside id="left" class="col hud-in">
+  <section class="panel" id="sys-panel">
+    <h2><span>◈</span> System Diagnostics</h2>
+    <div id="metrics"></div>
+    <div class="info-grid">
+      <div><label>UPTIME</label><b id="m-uptime">--:--</b></div>
+      <div><label>PROCS</label><b id="m-procs">--</b></div>
+      <div><label>OS</label><b id="m-os">--</b></div>
+    </div>
+  </section>
+
+  <section class="panel" id="gest-panel">
+    <h2><span>◈</span> Gesture Control <em id="gest-fps"></em></h2>
+    <div id="cam-wrap">
+      <img id="cam" alt="">
+      <canvas id="cam-overlay"></canvas>
+      <div id="cam-off"><span>CAMERA OFFLINE</span><small id="cam-msg">Press F6 or the ✋ button to enable</small></div>
+      <div class="cam-corners"></div>
+      <button id="b-ar" type="button" title="Show your camera faintly behind the holograms (AR mirror)">AR</button>
+    </div>
+    <div id="pose-readout">
+      <svg viewBox="0 0 44 44" id="hold-ring"><circle cx="22" cy="22" r="19" class="bg"/><circle cx="22" cy="22" r="19" class="fg" id="hold-arc"/></svg>
+      <span id="pose-icon">·</span>
+      <div><b id="pose-name">NO HAND</b><small id="pose-action">show your hand to the camera</small></div>
+    </div>
+    <ul id="legend"></ul>
+    <div id="holo-legend">
+      <span>✋ orb</span><span>✊ compress</span><span>✋→ push: wave</span><span>✋→ push &amp; hold: shield</span>
+      <span>🫴 palm up: panel</span><span>☝ laser · draw ◯: portal</span><span>🤏 grab · twist · 2-hand scale</span><span>🙌 both palms: workspace</span>
+    </div>
+    <button id="b-cam-stop" type="button">■ STOP CAMERA</button>
+  </section>
+</aside>
+
+<!-- ═══════════════ RIGHT COLUMN ═══════════════ -->
+<aside id="right" class="col hud-in">
+  <section class="panel grow" id="log-panel">
+    <h2><span>◈</span> Activity Log</h2>
+    <div id="log"></div>
+  </section>
+
+  <section class="panel" id="file-panel">
+    <h2><span>◈</span> File Uplink</h2>
+    <div id="drop" tabindex="0">
+      <div class="drop-idle">
+        <svg viewBox="0 0 24 24"><path d="M12 16V4M6 10l6-6 6 6M4 20h16"/></svg>
+        <span>Drop a file anywhere or <u>browse</u></span>
+        <small>Images · Video · Audio · PDF · Docs · Code · Data</small>
+      </div>
+      <div class="drop-file">
+        <span id="file-ext">PDF</span>
+        <div><b id="file-name">file.pdf</b><small id="file-meta">1.2 MB</small></div>
+        <button id="file-clear" title="Remove">✕</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" id="cmd-panel">
+    <form id="cmd" autocomplete="off">
+      <span class="prompt">&gt;</span>
+      <input id="cmd-input" placeholder="Type a command or question…" spellcheck="false">
+      <button type="submit" title="Send">
+        <svg viewBox="0 0 24 24"><path d="M4 12h14M13 6l6 6-6 6"/></svg>
+      </button>
+    </form>
+  </section>
+</aside>
+
+<!-- ═══════════════ CENTRE ═══════════════ -->
+<main id="center">
+  <div id="state-wrap">
+    <div id="state-label">INITIALISING</div>
+    <div id="holo-activity"></div>
+    <div id="caption"><span class="who"></span><span class="txt"></span></div>
+  </div>
+  <canvas id="wave"></canvas>
+  <div id="amp-mode"></div>
+</main>
+
+<!-- ═══════════════ DOCK ═══════════════ -->
+<nav id="dock" class="hud-in">
+  <button id="b-mic" title="Microphone · F4">
+    <svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3M8 21h8"/><path class="slash" d="M4 4l16 16"/></svg>
+    <span>MIC</span></button>
+  <button id="b-power" title="Standby / wake · F7">
+    <svg viewBox="0 0 24 24"><path d="M12 3v9"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/></svg>
+    <span>STANDBY</span></button>
+  <button id="b-gest" title="Gesture control · F6">
+    <svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V5.5a1.5 1.5 0 0 1 3 0V13M8 12.5V9.5a1.5 1.5 0 0 0-3 0V15a6 6 0 0 0 6 6h1.5a5.5 5.5 0 0 0 5.5-5.5V10a1.5 1.5 0 0 0-3 0"/></svg>
+    <span>GESTURE</span></button>
+  <button id="b-research" title="Research workspace · Ctrl+Shift+R">
+    <svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21M7.5 10.5h6M10.5 7.5v6"/></svg>
+    <span>RESEARCH</span></button>
+  <button id="b-ws" title="Holographic workspace · W (or hold both palms open)">
+    <svg viewBox="0 0 24 24"><path d="M3 6.5l9-3.5 9 3.5v11l-9 3.5-9-3.5z"/><path d="M3 6.5l9 3.5 9-3.5M12 10v11"/></svg>
+    <span>WORKSPACE</span></button>
+  <button id="b-air" title="Air mouse · F8">
+    <svg viewBox="0 0 24 24"><path d="M5 3l12 7-5.5 1.5L9 17z"/><path d="M14 14l5 5"/></svg>
+    <span>AIR MOUSE</span></button>
+  <button id="b-stop" title="Stop speaking">
+    <svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>
+    <span>SILENCE</span></button>
+  <button id="b-full" title="Fullscreen · F11">
+    <svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <span>FULL</span></button>
+  <button id="b-holo" title="Holographic effects">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="9.5" ry="3.6" transform="rotate(120 12 12)"/></svg>
+    <span>HOLO FX</span></button>
+  <button id="b-settings" title="Settings">
+    <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>
+    <span>CONFIG</span></button>
+</nav>
+
+<!-- ═══════════════ OVERLAYS ═══════════════ -->
+<div id="toasts"></div>
+<div id="fx-flash"></div>
+<section id="module-card"></section>
+
+<!-- camera permission -->
+<div class="modal" id="consent-modal">
+  <div class="modal-card">
+    <h3>◈ Enable hand tracking?</h3>
+    <p class="sub">J.A.R.V.I.S. would like to use your webcam to track your hands for gesture control and holographic effects.</p>
+    <ul class="consent-list">
+      <li>Video is processed <b>locally on this computer</b> — frames are never stored or uploaded.</li>
+      <li>A frame is only sent to Gemini when <b>you ask</b> J.A.R.V.I.S. to look through the camera.</li>
+      <li>Stop it any time: <b>■ STOP CAMERA</b>, the ✋ dock button, or <kbd>F6</kbd>.</li>
+    </ul>
+    <div class="modal-actions">
+      <button type="button" id="consent-deny">Not now</button>
+      <button type="button" class="primary" id="consent-allow">▸ ALLOW CAMERA</button>
+    </div>
+  </div>
+</div>
+
+<!-- holographic effects -->
+<div class="modal" id="holo-modal">
+  <form class="modal-card wide" id="holo-form">
+    <h3>◈ Holographic Effects <button type="button" class="x" id="holo-close">✕</button></h3>
+    <div class="holo-status">
+      <div><label>CAMERA</label><b id="hs-camera">—</b></div>
+      <div><label>HAND TRACKING</label><b id="hs-tracking">—</b></div>
+      <div><label>GESTURE STATE</label><b id="hs-gesture">—</b></div>
+      <div><label>ACTIVE ANIMATION</label><b id="hs-active">—</b></div>
+      <div><label>GRAPHICS</label><b id="hs-quality">—</b></div>
+    </div>
+    <div class="cols">
+      <fieldset>
+        <legend>Effects</legend>
+        <label class="tg"><input type="checkbox" data-h="enabled"><span></span>Master animation switch</label>
+        <label class="tg"><input type="checkbox" id="holo-cam"><span></span>Webcam hand tracking</label>
+        <label class="tg"><input type="checkbox" data-h="orb"><span></span>Plasma orb (open palm)</label>
+        <label class="tg"><input type="checkbox" data-h="shield"><span></span>Repulsor shield (push palm toward camera, keep it there)</label>
+        <label class="tg"><input type="checkbox" data-h="blast"><span></span>Energy blast (push palm forward)</label>
+        <label class="tg"><input type="checkbox" data-h="panel"><span></span>Palm control panel (palm up)</label>
+        <label class="tg"><input type="checkbox" data-h="wireframe"><span></span>X-ray hand wireframe</label>
+        <label class="tg"><input type="checkbox" data-h="laser"><span></span>Laser pointer (point)</label>
+        <label class="tg"><input type="checkbox" data-h="portal"><span></span>Holographic portal (draw a circle)</label>
+        <label class="tg"><input type="checkbox" data-h="objects"><span></span>3D object interaction (pinch)</label>
+        <label class="tg"><input type="checkbox" data-h="avatar"><span></span>Speaking face hologram</label>
+        <label class="tg"><input type="checkbox" data-h="ar_mirror"><span></span>AR mirror (camera behind holograms)</label>
+        <label class="tg"><input type="checkbox" data-h="wake_hologram"><span></span>Hologram materialises on wake</label>
+        <label class="tg"><input type="checkbox" data-h="reduced_motion"><span></span>Reduced motion</label>
+      </fieldset>
+      <fieldset>
+        <legend>Tuning</legend>
+        <label class="rng">Particle density <output></output><input type="range" min="0.25" max="1.5" step="0.05" data-h="particle_density"></label>
+        <label class="rng">Glow intensity <output></output><input type="range" min="0.3" max="1.6" step="0.05" data-h="glow"></label>
+        <label class="rng">Animation speed <output></output><input type="range" min="0.5" max="1.5" step="0.05" data-h="speed"></label>
+        <label class="rng">Gesture sensitivity <output></output><input type="range" min="0" max="1" step="0.05" data-h="sensitivity"></label>
+        <label class="rng">Blast cooldown (s) <output></output><input type="range" min="0.6" max="4" step="0.1" data-h="blast_cooldown"></label>
+        <label class="rng">Panel offset above palm <output></output><input type="range" min="0.5" max="2" step="0.1" data-h="panel_offset"></label>
+        <label class="sel">Graphics quality
+          <select data-h="quality"><option value="ultra">Best (full look)</option><option value="auto">Auto (adapts to FPS)</option><option value="high">High (lighter)</option><option value="medium">Medium</option><option value="low">Low</option></select></label>
+        <label class="tg"><input type="checkbox" data-h="auto_protect"><span></span>Let JARVIS lower graphics by itself when the PC struggles</label>
+        <legend>Hologram lab</legend>
+        <div id="holo-lab"></div>
+        <legend>Keyboard &amp; mouse</legend>
+        <div class="keys">
+          <span><kbd>O</kbd> orb follows cursor (hold mouse = compress)</span><span><kbd>B</kbd> blast</span><span><kbd>H</kbd> shield</span>
+          <span><kbd>C</kbd> control panel</span><span><kbd>P</kbd> portal (←/→, Enter)</span><span><kbd>W</kbd> workspace</span>
+          <span><kbd>Tab</kbd> next module</span><span><kbd>X</kbd> wireframe</span><span><kbd>1–5</kbd> spawn · <kbd>Del</kbd> remove</span>
+          <span>Drag hologram = move · right-drag = rotate · wheel = scale</span>
+        </div>
+      </fieldset>
+    </div>
+    <div class="modal-actions"><span class="sub">Effects are visual only — gestures never run system commands from here.</span>
+      <button type="submit" class="primary">Save effects</button></div>
+  </form>
+</div>
+
+<div id="boot">
+  <div class="boot-lines" id="boot-lines"></div>
+</div>
+
+<div id="standby">
+  <div class="sb-title">STANDBY</div>
+  <div class="sb-hint"><span>👏 👏</span> Clap twice &nbsp;·&nbsp; <span>✋</span> Hold an open palm &nbsp;·&nbsp; <kbd>F7</kbd></div>
+</div>
+
+<div id="drag-overlay"><div>⬇<b>Release to hand the file to JARVIS</b></div></div>
+
+<!-- setup -->
+<div class="modal" id="setup-modal">
+  <form class="modal-card" id="setup-form" autocomplete="off">
+    <h3>◈ Initialisation Required</h3>
+    <p class="sub">Connect J.A.R.V.I.S to its neural uplinks before first boot.</p>
+    <label>GEMINI API KEY <a href="https://aistudio.google.com/apikey" target="_blank">get one ↗</a></label>
+    <input type="password" id="k-gemini" placeholder="AIza…">
+    <label>OPENROUTER API KEY <small>(optional — Gemini handles everything)</small> <a href="https://openrouter.ai/keys" target="_blank">get one ↗</a></label>
+    <input type="password" id="k-or" placeholder="sk-or-…">
+    <label>OPERATING SYSTEM <small id="os-detected"></small></label>
+    <div class="seg" id="os-seg">
+      <button type="button" data-os="windows">Windows</button>
+      <button type="button" data-os="mac">macOS</button>
+      <button type="button" data-os="linux">Linux</button>
+    </div>
+    <div class="err" id="setup-err"></div>
+    <button type="submit" class="primary">▸ INITIALISE SYSTEMS</button>
+  </form>
+</div>
+
+<!-- settings -->
+<div class="modal" id="settings-modal">
+  <form class="modal-card wide" id="settings-form">
+    <h3>◈ Configuration <button type="button" class="x" id="settings-close">✕</button></h3>
+    <div class="cols">
+      <fieldset>
+        <legend>Clap to wake</legend>
+        <label class="tg"><input type="checkbox" data-k="clap.enabled"><span></span>Enabled</label>
+        <label class="rng">Sensitivity <output></output><input type="range" min="0" max="1" step="0.05" data-k="clap.sensitivity"></label>
+        <label class="tg"><input type="checkbox" data-k="clap.double_clap_sleeps"><span></span>Double clap while awake → standby</label>
+        <legend>Behaviour</legend>
+        <label class="tg"><input type="checkbox" data-k="start_in_standby"><span></span>Start in standby (wait for claps)</label>
+        <label class="tg"><input type="checkbox" data-k="hide_window_on_sleep"><span></span>Hide to tray on standby</label>
+        <label class="tg"><input type="checkbox" data-k="greet_on_wake"><span></span>Greet me when I wake you</label>
+        <label class="tg"><input type="checkbox" data-k="graphics.safe_mode"><span></span>Safe graphics mode (if the screen flickers or goes black — after restart)</label>
+        <label class="sel">Colour theme
+          <select data-k="ui.theme" id="theme-select"></select></label>
+        <label class="sel">Voice
+          <select data-k="voice">
+            <option>Charon</option><option>Puck</option><option>Kore</option><option>Fenrir</option>
+            <option>Aoede</option><option>Leda</option><option>Orus</option><option>Zephyr</option>
+          </select></label>
+        <label class="sel">Helper AI (memory, tools)
+          <select data-k="llm.provider">
+            <option value="auto">Gemini, OpenRouter as backup</option>
+            <option value="gemini">Gemini only</option>
+            <option value="openrouter">OpenRouter first</option>
+          </select></label>
+      </fieldset>
+      <fieldset>
+        <legend>Gestures</legend>
+        <label class="tg"><input type="checkbox" data-k="gestures.enabled"><span></span>Enabled</label>
+        <label class="tg"><input type="checkbox" data-k="gestures.show_preview"><span></span>Show camera preview</label>
+        <label class="tg"><input type="checkbox" data-k="gestures.active_in_standby"><span></span>Watch for ✋ while in standby</label>
+        <label class="rng">Hold time <output></output><input type="range" min="0.3" max="1.5" step="0.1" data-k="gestures.hold_seconds"></label>
+        <label class="rng">Air-mouse speed <output></output><input type="range" min="0.8" max="3" step="0.1" data-k="gestures.air_mouse_speed"></label>
+        <label class="sel">Camera index
+          <select data-k="gestures.camera_index" data-type="camera">
+            <option value="">Auto</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option>
+          </select></label>
+        <div id="map-grid"></div>
+      </fieldset>
+    </div>
+    <div class="modal-actions">
+      <button type="button" id="settings-keys">Change API keys</button>
+      <button type="submit" class="primary">Save configuration</button>
+    </div>
+  </form>
+</div>
+
+<script src="jarvis.bundle.js"></script>
+</body>
+</html>

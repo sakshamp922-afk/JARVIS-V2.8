@@ -1,0 +1,7 @@
+config/api_keys.json
+config/settings.json
+config/models/*.task
+logs/
+__pycache__/
+.env
+config/research/

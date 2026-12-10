@@ -1,0 +1,4 @@
+{
+  "mom":   {"name": "Mom",   "phone": "+91 98765 43210", "email": "mom@example.com", "note": "family"},
+  "patel": {"name": "Mr. Patel", "phone": "", "email": "r.patel@acme.com", "note": "colleague"}
+}
